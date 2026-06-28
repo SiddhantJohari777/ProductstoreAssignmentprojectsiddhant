@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            padding: 40px 20px;
+        }
+
+        .cart-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .cart-wrapper { grid-template-columns: 1fr; }
+        }
+
+        .cart-items-section, .summary-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .cart-item img {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+        }
+
+        .item-details {
+            flex: 1;
+            margin-left: 20px;
+        }
+
+        .item-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .total-row {
+            font-weight: bold;
+            font-size: 1.3rem;
+            border-top: 2px dashed #eee;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background-color: #34495e;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            color: #3498db;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cart-wrapper">
+        <div class="cart-items-section">
+            <h2>Shopping Cart Items</h2>
+            <div id="cart-list">
+                </div>
+            <a href="index.html" class="back-btn">← Continue Shopping</a>
+        </div>
+
+        <div class="summary-section">
+            <h2>Order Summary</h2>
+            <div id="summary-bill">
+                </div>
+            <button class="checkout-btn" onclick="processCheckout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <script>
+        const cartList = document.getElementById('cart-list');
+        const summaryBill = document.getElementById('summary-bill');
+
+        function loadCart() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+            if(cart.length === 0) {
+                cartList.innerHTML = "<p>Your cart feels light! Add some products first.</p>";
+                renderBill(0);
+                return;
+            }
+
+            cartList.innerHTML = "";
+            let subtotal = 0;
+
+            cart.forEach((item, index) => {
+                subtotal += (item.price * item.quantity);
+                
+                const itemRow = document.createElement('div');
+                itemRow.className = 'cart-item';
+                itemRow.innerHTML = `
+                    <img src="${item.thumbnail}" alt="${item.title}">
+                    <div class="item-details">
+                        <p class="item-title">${item.title}</p>
+                        <p class="text-muted">Qty: ${item.quantity} &times; $${item.price}</p>
+                    </div>
+                    <div>
+                        <p style="font-weight: bold; margin-bottom: 5px;">$${item.price * item.quantity}</p>
+                        <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
+                    </div>
+                `;
+                cartList.appendChild(itemRow);
+            });
+
+            renderBill(subtotal);
+        }
+
+        function renderBill(subtotal) {
+            const shippingCost = subtotal > 0 ? (subtotal > 100 ? 0 : 15) : 0; 
+            const taxAmount = parseFloat((subtotal * 0.08).toFixed(2)); 
+            const totalBill = parseFloat((subtotal + shippingCost + taxAmount).toFixed(2));
+
+            summaryBill.innerHTML = `
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span>$${subtotal.toFixed(2)}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Estimated Shipping:</span>
+                    <span>${shippingCost === 0 ? 'FREE' : '$' + shippingCost}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (8%):</span>
+                    <span>$${taxAmount}</span>
+                </div>
+                <div class="summary-row total-row">
+                    <span>Estimated Total:</span>
+                    <span>$${totalBill}</span>
+                </div>
+            `;
+        }
+
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCart(); 
+        }
+
+        function processCheckout() {
+            alert("Thank you for your order! Your submission is successfully simulated.");
+            localStorage.removeItem('cart');
+            loadCart();
+        }
+        loadCart();
+    </script>
+</body>
+</html>
